@@ -1599,6 +1599,22 @@ msgctxt "#30824"
 msgid "Filter by channel names separated by a comma eg. 'The Best Channel,The 2nd Best Channel'"
 msgstr "Nach Kanalnamen filtern, getrennt durc Komme, z. B. ‚Bester Kanal,Zweitbester Kanal‘"
 
+msgctxt "#30843"
+msgid "Import settings, sign-in, history, bookmarks and watch later list from the original YouTube add-on (plugin.video.youtube)? The original add-on is not changed."
+msgstr "Einstellungen, Anmeldung, Verlauf, Lesezeichen und „Später ansehen“ aus dem ursprünglichen YouTube-Add-on (plugin.video.youtube) übernehmen? Das ursprüngliche Add-on wird nicht verändert."
+
+msgctxt "#30844"
+msgid "Data imported from the original YouTube add-on"
+msgstr "Daten aus dem ursprünglichen YouTube-Add-on übernommen"
+
+msgctxt "#30845"
+msgid "The original YouTube add-on is still enabled. Both add-ons can be used side by side. Disable the original add-on?"
+msgstr "Das ursprüngliche YouTube-Add-on ist noch aktiviert. Beide Add-ons können parallel genutzt werden. Das ursprüngliche Add-on deaktivieren?"
+
+msgctxt "#30846"
+msgid "Import from the original YouTube add-on failed"
+msgstr "Übernahme aus dem ursprünglichen YouTube-Add-on fehlgeschlagen"
+
 #~ msgctxt "#30504"
 #~ msgid "Subscriptions"
 #~ msgstr "Abonnements"

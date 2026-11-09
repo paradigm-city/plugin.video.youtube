@@ -112,7 +112,7 @@ class RequestHandler(BaseHTTPRequestHandler, object):
     log = logging.getLogger(__name__)
 
     protocol_version = 'HTTP/1.1'
-    server_version = 'plugin.video.youtube/1.0'
+    server_version = 'plugin.video.youtube-paradigm/1.0'
 
     _context = None
     _close_all = False

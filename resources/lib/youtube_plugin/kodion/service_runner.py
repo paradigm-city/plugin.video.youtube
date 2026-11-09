@@ -10,7 +10,7 @@
 
 from __future__ import absolute_import, division, unicode_literals
 
-from . import logging
+from . import logging, migration
 from .constants import (
     ABORT_FLAG,
     ARTIST,
@@ -43,6 +43,9 @@ __all__ = ('run',)
 
 
 def run():
+    # before anything opens the data folder or reads settings
+    migration.run()
+
     context = XbmcContext()
     provider = Provider()
 

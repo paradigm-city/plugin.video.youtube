@@ -1,7 +1,10 @@
 ## v7.4.4+paradigm.1
 paradigm_city mod of v7.4.4, distributed through the paradigm_city Kodi repository.
+Installed as its own add-on, plugin.video.youtube-paradigm, next to the original YouTube add-on.
 
 ### Added
+- One-time import of settings, sign-in, history, bookmarks and watch later list from
+  plugin.video.youtube on first start, with the option to disable the original add-on
 - Sign in with a QR code or a guided sign-in page opened in the local web browser
 - Landscape (16:9) artwork for Kodi list items
 
@@ -13,6 +16,8 @@ paradigm_city mod of v7.4.4, distributed through the paradigm_city Kodi reposito
 - Fix android vr client profile
 
 ### Changed
+- Add-on id plugin.video.youtube-paradigm, name "YouTube (paradigm)"
+- HTTP server default port 50153, so it can run next to the original add-on (50152)
 - Rework context menus, including search results
 - Context menu reflects the correct channel subscription status
 - Reduce API quota use and latency when detecting channel subscriptions
