@@ -1,3 +1,22 @@
+## v7.4.4+paradigm.1
+paradigm_city mod of v7.4.4, distributed through the paradigm_city Kodi repository.
+
+### Added
+- Sign in with a QR code or a guided sign-in page opened in the local web browser
+- Landscape (16:9) artwork for Kodi list items
+
+### Fixed
+- Fix missing artwork caused by invalid/404 high resolution thumbnails
+- Fix SQLite concurrency issues and KeyError in the storage module
+- Fix audio-only setting check during playback
+- Fix quick search showing the parent listing instead of the results
+- Fix android vr client profile
+
+### Changed
+- Rework context menus, including search results
+- Context menu reflects the correct channel subscription status
+- Reduce API quota use and latency when detecting channel subscriptions
+
 ## v7.4.4
 ### Fixed
 - Fix missing landscape artwork in Kodi list items
