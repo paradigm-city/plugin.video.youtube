@@ -318,7 +318,9 @@ def _do_login(provider, context, client=None, **kwargs):
         num_refresh_tokens,
     ) = access_manager.get_refresh_tokens()
     token_types = ('tv', 'user', 'vr', 'dev')
-    new_tokens = [('', expiry_timestamp, '')] * len(token_types)
+    # Expiry of new tokens is the remaining lifetime rather than a timestamp
+    remaining = max(1, expiry_timestamp - int(time()))
+    new_tokens = [('', 0, '')] * len(token_types)
     pending = []
 
     try:
@@ -328,7 +330,7 @@ def _do_login(provider, context, client=None, **kwargs):
                 refresh_token = refresh_tokens[token_idx]
                 if access_token and refresh_token:
                     new_tokens[token_idx] = (
-                        access_token, expiry_timestamp, refresh_token
+                        access_token, remaining, refresh_token
                     )
                     continue
             except IndexError:

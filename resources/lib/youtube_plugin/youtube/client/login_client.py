@@ -94,6 +94,17 @@ class YouTubeLoginClient(YouTubeRequestClient):
             access_tokens = _access_tokens
         return access_tokens
 
+    def access_tokens_changed(self, access_tokens):
+        """
+        Checks whether the list of stored access tokens is different to the
+        access tokens that are currently used
+        """
+        return self.convert_access_tokens(access_tokens, to_dict=True) != {
+            token_type: token
+            for token_type, token in self._access_tokens.items()
+            if token
+        }
+
     def set_access_token(self, access_tokens=None):
         existing_access_tokens = type(self)._access_tokens
         if access_tokens:

@@ -35,6 +35,9 @@ class AccessManager(JSONStore):
         'last_key_hash': ''
     }
 
+    # Access tokens are valid for hours, anything above this can't be correct
+    MAX_TOKEN_LIFETIME = 30 * 24 * 60 * 60
+
     def __init__(self, context):
         self._user = None
         self._last_origin = None
@@ -42,9 +45,26 @@ class AccessManager(JSONStore):
 
     def init(self):
         super(AccessManager, self).init()
+        self._update_current()
+
+    def _update_current(self):
         access_manager_data = self._data['access_manager']
         self._user = access_manager_data.get('current_user', 0)
         self._last_origin = access_manager_data.get('last_origin', ADDON_ID)
+
+    def sync(self):
+        changed = super(AccessManager, self).sync()
+        if changed:
+            self._update_current()
+        return changed
+
+    def save(self, data, update=False, **kwargs):
+        # The whole file is written, so don't revert changes made by another
+        # instance to details that aren't being updated, e.g. a new sign-in
+        if update:
+            self.sync()
+        kwargs.setdefault('stacklevel', 3)
+        return super(AccessManager, self).save(data, update=update, **kwargs)
 
     def set_defaults(self, reset=False):
         data = {} if reset else self.get_data()
@@ -467,7 +487,8 @@ class AccessManager(JSONStore):
         details = self.get_current_user_details(addon_id)
         access_tokens = details.get('access_token').split('|')
         expiry_timestamp = int(details.get('token_expires', -1))
-        if expiry_timestamp > int(time.time()):
+        remaining = expiry_timestamp - int(time.time())
+        if 0 < remaining <= self.MAX_TOKEN_LIFETIME:
             num_access_tokens = len([1 for token in access_tokens if token])
         else:
             access_tokens = [None, None, None, None]
@@ -483,7 +504,7 @@ class AccessManager(JSONStore):
         Updates the old access token with the new one.
         :param addon_id:
         :param access_token:
-        :param expiry:
+        :param expiry: remaining lifetime in seconds, not a timestamp
         :param refresh_token:
         :return:
         """

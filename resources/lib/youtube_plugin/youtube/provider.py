@@ -140,6 +140,8 @@ class Provider(AbstractProvider):
 
     def get_client(self, context, refresh=False):
         access_manager = context.get_access_manager()
+        # The user may have signed in or out using another plugin instance
+        access_manager.sync()
         api_store = context.get_api_store()
         settings = context.get_settings()
 
@@ -258,6 +260,12 @@ class Provider(AbstractProvider):
             refresh_tokens,
             num_refresh_tokens,
         ) = access_manager.get_refresh_tokens(dev_id)
+
+        # Expired access tokens are replaced below
+        if ((num_access_tokens or not num_refresh_tokens)
+                and client.access_tokens_changed(access_tokens)):
+            self.log.debug('Access tokens changed - Updating client')
+            client.set_access_token(access_tokens)
 
         if not num_access_tokens and not num_refresh_tokens:
             if any(access_tokens):

@@ -42,6 +42,8 @@ class JSONStore(object):
         self._context = context
         self._loaded = False
         self._data = {}
+        # File content that was last read or written by this instance
+        self._file_data = None
         self.init()
 
     def init(self):
@@ -124,6 +126,7 @@ class JSONStore(object):
             else:
                 with open(filepath, mode='w', encoding='utf-8') as file:
                     file.write(to_unicode(_data))
+            self._file_data = to_unicode(_data)
         except (RuntimeError, IOError, OSError):
             self.log.exception(('Access error', 'File: %s'),
                                filepath or self._filename,
@@ -171,6 +174,7 @@ class JSONStore(object):
                 data,
                 object_pairs_hook=(self._process_data if process else None),
             )
+            self._file_data = data
             loaded = True
         except (RuntimeError, EnvironmentError, IOError, OSError) as exc:
             self.log.exception(('Access error', 'File: %s'),
@@ -186,6 +190,39 @@ class JSONStore(object):
 
         self._loaded = loaded
         return loaded
+
+    def sync(self):
+        """
+        Reloads the data if the file was changed by another instance, e.g. by
+        the plugin while the service is running. Existing data is kept if the
+        file can't be read, or if it is currently being written.
+        :return: bool, True if changed data was loaded
+        """
+        filepath = self.filepath
+        if not filepath:
+            return False
+
+        try:
+            with open(filepath, mode='r', encoding='utf-8') as file:
+                file_data = file.read()
+            if not file_data or file_data == self._file_data:
+                return False
+            data = json.loads(
+                file_data,
+                object_pairs_hook=self._process_data,
+            )
+        except (EnvironmentError, TypeError, ValueError) as exc:
+            self.log.debug(('Unable to sync', 'File: %s', 'Exc:  %r'),
+                           filepath,
+                           exc)
+            return False
+
+        self.log.debug(('Changed by another instance', 'File: %s'), filepath)
+        self._data = data
+        self._file_data = file_data
+        self._loaded = True
+        self.set_defaults()
+        return True
 
     def get_data(self, process=True, fallback=True, stacklevel=2):
         if not self._loaded:
