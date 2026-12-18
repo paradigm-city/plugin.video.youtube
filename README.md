@@ -8,7 +8,7 @@ A modified version of the [YouTube add-on for Kodi](https://github.com/anxdpanic
 ![License](https://img.shields.io/badge/license-GPL--2.0--only-success.svg)
 ![Kodi version](https://img.shields.io/badge/kodi-nexus%2B-success.svg)
 
-This is an unofficial version. It is not supported by the developers of the original add-on, so please don't report problems with it to them.
+This is an unofficial version. It is not supported by the developers of the original add-on, so please don't report problems with it to them. Use this project's [issues page](https://github.com/paradigm-city/plugin.video.youtube/issues) instead.
 
 ## What is different
 
@@ -48,7 +48,7 @@ To use your own API keys, follow the original add-on's [guide to personal API ke
 
 **Videos only play in low resolution, such as 360p.** Turn off your VPN and try again. YouTube often asks VPN users to confirm they're "not a bot", and then only offers low quality. If that doesn't help, check that **Use InputStream.Adaptive** and **Use MPEG-DASH for videos** are enabled in the add-on's settings.
 
-**Something else doesn't work.** Turn on **Settings > System > Logging > Enable debug logging** in Kodi, repeat the problem and look for `plugin.video.youtube-paradigm` in `kodi.log`. Check the log for personal details before you share it.
+**Something else doesn't work.** Turn on **Settings > System > Logging > Enable debug logging** in Kodi, repeat the problem and [open an issue](https://github.com/paradigm-city/plugin.video.youtube/issues/new/choose) with your Kodi version, what you did and the complete `kodi.log`. Issues are public, so check the log for personal details first.
 
 ## Development
 
