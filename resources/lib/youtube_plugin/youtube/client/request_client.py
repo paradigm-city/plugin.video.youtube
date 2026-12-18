@@ -526,6 +526,55 @@ class YouTubeRequestClient(BaseRequestsClass):
                 'X-YouTube-Client-Version': '{_id[client_version]}',
             },
         },
+        # Only used for the watch history urls of videos that the other TV
+        # clients refuse with "The page needs to be reloaded."
+        # Also requires the signatureTimestamp of the TV player, refer to
+        # YouTubePlayerClient._get_tv_signature_timestamp
+        'tv_history': {
+            '_id': {
+                'client_id': 7,
+                'client_name': 'TVHTML5',
+                'client_version': '5.20260707',
+                'device_make': 'Samsung',
+                'device_model': 'UKS9800',
+                'os_name': 'Tizen',
+                'os_version': '2.4.0',
+                'platform': 'TV',
+            },
+            '_auth_type': 'tv',
+            '_auth_user_agent': (
+                'Mozilla/5.0'
+                ' (SMART-TV; Linux; Tizen 2.4.0)'
+                ' AppleWebKit/538.1 (KHTML, like Gecko)'
+                ' Version/2.4.0 TV Safari/538.1'
+            ),
+            '_tracking_only': True,
+            'url': V1_API_URL,
+            'method': None,
+            'json': {
+                'context': {
+                    'client': {
+                        'clientName': '{_id[client_name]}',
+                        'clientVersion': '{_id[client_version]}',
+                        'deviceMake': '{_id[device_make]}',
+                        'deviceModel': '{_id[device_model]}',
+                        'osName': '{_id[os_name]}',
+                        'osVersion': '{_id[os_version]}',
+                        'platform': '{_id[platform]}',
+                    },
+                },
+            },
+            'headers': {
+                'User-Agent': (
+                    'Mozilla/5.0'
+                    ' (SMART-TV; Linux; Tizen 2.4.0)'
+                    ' AppleWebKit/538.1 (KHTML, like Gecko)'
+                    ' Version/2.4.0 TV Safari/538.1'
+                ),
+                'X-YouTube-Client-Name': '{_id[client_id]}',
+                'X-YouTube-Client-Version': '{_id[client_version]}',
+            },
+        },
         # Used to requests captions for clients that don't provide them
         # Requires handling of nsig to overcome throttling (TODO)
         'tv_embed': {

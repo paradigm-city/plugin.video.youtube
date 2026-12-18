@@ -789,6 +789,11 @@ class YouTubePlayerClient(YouTubeDataClient):
         '-1': ('original', 'main', -6),
     }
 
+    TV_PLAYER_URL = (
+        'https://www.youtube.com/s/player/{0}'
+        '/tv-player-ias-tcl.vflset/tv-player-ias-tcl.js'
+    )
+
     BAD_STATUSES = frozenset((
         'AGE_CHECK_REQUIRED',
         'AGE_VERIFICATION_REQUIRED',
@@ -861,6 +866,7 @@ class YouTubePlayerClient(YouTubeDataClient):
             ('auth_enabled|initial_request|no_playable_streams', (
                 'tv_unplugged',
                 'tv',
+                'tv_history',
             )),
             ('auth_disabled|kids|av1|vp9|vp9.2|avc1|stereo_sound|multi_audio', (
                 'ios_testsuite_params',
@@ -1104,6 +1110,69 @@ class YouTubePlayerClient(YouTubeDataClient):
 
         data_cache.set_item(js_cache_key, {'js': result})
         return result
+
+    def _get_tv_signature_timestamp(self):
+        """
+        Gets the signatureTimestamp of the "tcl" variant of the TV player.
+        Requests of some signed in TV clients are refused without it.
+        :return: int, 8 digit timestamp or None if not available
+        """
+        data_cache = self._context.get_data_cache()
+        cached = data_cache.get_item('tv_signature_timestamp',
+                                     data_cache.ONE_DAY)
+        if cached:
+            timestamp = cached.get('timestamp')
+            # Don't download the player for each video if not available
+            if timestamp or data_cache.get_item('tv_signature_timestamp',
+                                                data_cache.ONE_HOUR):
+                return timestamp
+
+        timestamp = None
+        client_name = 'tv_history'
+        client = self.build_client(client_name, {'_endpoint': 'player'})
+        request_args = {
+            'headers': client['headers'],
+            'response_hook': self._response_hook_text,
+            'error_title': 'Failed to get TV player',
+            'error_hook': self._player_error_hook,
+            'video_id': self.video_id,
+            'client_name': client_name,
+            'has_auth': False,
+            'visitor_data': None,
+            'cache': False,
+        }
+        html = self.request(self.BASE_URL + '/tv', **request_args)
+        player_id = html and re_compile(
+            r'/s/player/([\w-]+)/'
+        ).search(html.replace('\\/', '/'))
+        if player_id:
+            player_js = self.request(
+                self.TV_PLAYER_URL.format(player_id.group(1)),
+                **request_args
+            )
+            timestamp = player_js and re_compile(
+                r'(?:signatureTimestamp|sts)\s*:\s*(\d{8})\b'
+            ).search(player_js)
+            timestamp = int(timestamp.group(1)) if timestamp else None
+
+        if not timestamp:
+            self.log.warning('TV player signatureTimestamp not found')
+        data_cache.set_item('tv_signature_timestamp', {'timestamp': timestamp})
+        return timestamp
+
+    def _add_tv_signature_timestamp(self, client_data):
+        timestamp = self._get_tv_signature_timestamp()
+        if not timestamp:
+            return client_data
+        return merge_dicts(client_data, {
+            'json': {
+                'playbackContext': {
+                    'contentPlaybackContext': {
+                        'signatureTimestamp': timestamp,
+                    },
+                },
+            },
+        })
 
     @staticmethod
     def _prepare_headers(headers, cookies=None, new_headers=None):
@@ -1718,7 +1787,15 @@ class YouTubePlayerClient(YouTubeDataClient):
                     if _client_name in exclude_retry:
                         continue
                     client_data['_cpn'] = self._generate_cpn()
-                    _client = self.build_client(_client_name, client_data)
+                    if _client_name == 'tv_history':
+                        if not use_remote_history:
+                            continue
+                        _client = self.build_client(
+                            _client_name,
+                            self._add_tv_signature_timestamp(client_data),
+                        )
+                    else:
+                        _client = self.build_client(_client_name, client_data)
                     if _client:
                         _has_auth = _client.get('_has_auth')
                         if _has_auth is not None:
@@ -1897,14 +1974,17 @@ class YouTubePlayerClient(YouTubeDataClient):
                     }
                     client_data['_auth_requested'] = False
 
-                responses[_client_name] = {
-                    'client': _client,
-                    'progressive_fmts': _streaming_data.get('formats'),
-                    'adaptive_fmts': _streaming_data.get('adaptiveFormats'),
-                    'mpd_manifest': _streaming_data.get('dashManifestUrl'),
-                    'hls_manifest': _streaming_data.get('hlsManifestUrl'),
-                    'captions': _result.get('captions'),
-                }
+                # Streams of this type of client aren't playable and would be
+                # used in place of the same streams from other clients
+                if not _client.get('_tracking_only'):
+                    responses[_client_name] = {
+                        'client': _client,
+                        'progressive_fmts': _streaming_data.get('formats'),
+                        'adaptive_fmts': _streaming_data.get('adaptiveFormats'),
+                        'mpd_manifest': _streaming_data.get('dashManifestUrl'),
+                        'hls_manifest': _streaming_data.get('hlsManifestUrl'),
+                        'captions': _result.get('captions'),
+                    }
 
                 if (not client_data.get('_auth_required')
                         and video_details.get('isPrivate')):
