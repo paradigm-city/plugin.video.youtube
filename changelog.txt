@@ -8,6 +8,9 @@
 - Prevent retrying player requests without valid credentials
 - Use all of the available fallback video servers, rather than only the first
 
+### Changed
+- Rename the add-on to "YouTube-P", the add-on id is unchanged
+
 ## v7.4.4+paradigm.1
 paradigm_city mod of v7.4.4, distributed through the paradigm_city Kodi repository.
 Installed as its own add-on, plugin.video.youtube-paradigm, next to the original YouTube add-on.

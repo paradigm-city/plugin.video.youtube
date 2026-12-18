@@ -1,6 +1,6 @@
 <img src="resources/media/icon.png" alt="" width="128">
 
-# YouTube (paradigm)
+# YouTube-P
 
 A modified version of the [YouTube add-on for Kodi](https://github.com/anxdpanic/plugin.video.youtube). It installs next to the original as a separate add-on, so you can try it without giving anything up.
 
@@ -28,7 +28,7 @@ You need Kodi 20 (Nexus) or newer.
 
 1. In Kodi, open **Settings > File manager > Add source** and enter `https://paradigm-city.github.io/repository.paradigm_city/`
 2. Open **Add-ons > Install from zip file**, choose that source and select `repository.paradigm_city-<version>.zip`. Kodi may first ask you to allow add-ons from unknown sources.
-3. Open **Add-ons > Install from repository > paradigm_city Repository > Video add-ons > YouTube (paradigm)** and select **Install**.
+3. Open **Add-ons > Install from repository > paradigm_city Repository > Video add-ons > YouTube-P** and select **Install**.
 
 Kodi then finds new versions through the repository.
 
