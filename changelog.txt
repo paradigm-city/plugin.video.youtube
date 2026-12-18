@@ -1,3 +1,13 @@
+## v7.4.4+paradigm.2
+### Fixed
+- Fix watch history not being updated for videos that YouTube refuses to the TV clients
+  ("The page needs to be reloaded.")
+- Fix watch history and ratings not being updated after signing in again until Kodi is restarted
+- Fix invalid expiry time of sign-ins, which could stop them from being renewed
+- Retain video details if subsequent player requests fail #1386
+- Prevent retrying player requests without valid credentials
+- Use all of the available fallback video servers, rather than only the first
+
 ## v7.4.4+paradigm.1
 paradigm_city mod of v7.4.4, distributed through the paradigm_city Kodi repository.
 Installed as its own add-on, plugin.video.youtube-paradigm, next to the original YouTube add-on.
