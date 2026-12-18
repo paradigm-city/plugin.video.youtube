@@ -2,10 +2,10 @@ name: Add-on Validations
 
 on:
   push:
-    branches: [ master, main, current_testing, tests ]
+    branches: [ master, main, tests ]
 
   pull_request:
-    branches: [ master, main, current_testing, tests ]
+    branches: [ master, main, tests ]
 
 jobs:
   lint:
@@ -31,7 +31,8 @@ jobs:
 
   test:
     name: Test (Python ${{ matrix.python-version }})
-    runs-on: ubuntu-latest
+    # ubuntu-latest (26.04) no longer provides Python 3.8 (used by Kodi on Windows) and 3.9
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
@@ -67,7 +68,8 @@ jobs:
       - name: Checkout Add-on
         uses: actions/checkout@v4
         with:
-          path: plugin.video.youtube
+          # must match the add-on id in addon.xml
+          path: plugin.video.youtube-paradigm
 
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v5
@@ -82,4 +84,4 @@ jobs:
       - name: Kodi Add-on Checker (Nexus)
         id: kodi-addon-checker-nexus
         run: |
-          kodi-addon-checker plugin.video.youtube --branch=nexus
+          kodi-addon-checker plugin.video.youtube-paradigm --branch=nexus
